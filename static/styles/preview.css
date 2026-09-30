@@ -55,6 +55,10 @@
     height: 100%;
     display: none;
   }
+
+  svg[id='(4a) Pro'] rect {
+    shape-rendering: crispEdges;
+  }
 }
 
 @media screen and (min-width: 900px) {
