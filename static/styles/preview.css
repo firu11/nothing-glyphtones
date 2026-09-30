@@ -29,10 +29,6 @@
     svg {
       padding-top: 9px;
     }
-
-    svg[id='(4a) Pro'] {
-      padding-top: 2px;
-    }
   }
 
   &.vertical-rect {
@@ -56,8 +52,8 @@
     display: none;
   }
 
-  svg[id='(4a) Pro'] rect {
-    shape-rendering: crispEdges;
+  svg[id='(4a) Pro'] {
+    padding: 0 !important;
   }
 }
 
@@ -111,10 +107,6 @@
 
     svg {
       padding: 6px 6px 3px 6px;
-    }
-
-    svg[id='(4a) Pro'] {
-      padding-top: 4px;
     }
   }
 }

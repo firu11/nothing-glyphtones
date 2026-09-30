@@ -8,6 +8,37 @@ preview.childNodes.forEach((el) => {
 let activePhone = null;
 const phone = window.innerWidth < 900;
 const singleRingtonePreview = window.location.pathname.includes('/g/');
+const proSVG = phoneMap.get('(4a) Pro').el;
+const proDots = proSVG.querySelectorAll('rect');
+let proPixelRatio = 0;
+
+function layoutProDots() {
+  if (activePhone !== '(4a) Pro') return;
+
+  const bounds = proSVG.getBoundingClientRect();
+  const ratio = window.devicePixelRatio || 1;
+  const width = bounds.width * ratio;
+  const height = bounds.height * ratio;
+  if (!width || !height) return;
+
+  // IDs index a 13×13 grid; leave room for the circular preview's edge.
+  const pitch = Math.floor(Math.min(width, height) / 15.5);
+  const size = Math.round(pitch * 0.8);
+  const x = Math.round(bounds.left * ratio + (width - 12 * pitch - size) / 2) - bounds.left * ratio;
+  const y = Math.round(bounds.top * ratio + (height - 12 * pitch - size) / 2) - bounds.top * ratio;
+
+  proSVG.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  proDots.forEach((dot) => {
+    const index = Number(dot.id);
+    dot.setAttribute('x', x + (index % 13) * pitch);
+    dot.setAttribute('y', y + Math.floor(index / 13) * pitch);
+    dot.setAttribute('width', size);
+    dot.setAttribute('height', size);
+  });
+  proPixelRatio = ratio;
+}
+
+new ResizeObserver(layoutProDots).observe(proSVG);
 
 function showFrame(rowIndex = 0) {
   if (!window.nowPlaying.CSV) return;
@@ -63,6 +94,7 @@ function showPhoneModel() {
     preview.classList.replace('square', 'vertical-rect');
     preview.classList.replace('circle', 'vertical-rect');
   }
+  layoutProDots();
 }
 
 function update() {
@@ -78,6 +110,7 @@ function update() {
     activePhone = window.nowPlaying.phoneModel;
     showPhoneModel();
   }
+  if (activePhone === '(4a) Pro' && proPixelRatio !== (window.devicePixelRatio || 1)) layoutProDots();
   requestAnimationFrame(update);
 }
 
