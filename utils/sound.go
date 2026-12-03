@@ -13,6 +13,7 @@ import (
 	"os"
 	"os/exec"
 	"slices"
+	"strings"
 )
 
 var ErrInvalidRingtoneFile = errors.New("invalid ringtone file")
@@ -62,12 +63,9 @@ func CheckFile(file *os.File, phones []PhoneSpec) (FileCheckResult, error) {
 		return result, ErrInvalidRingtoneFile
 	}
 
-	decoded, err := base64.StdEncoding.DecodeString(author)
+	decoded, err := decodeAuthorTag(author)
 	if err != nil {
-		decoded, err = base64.RawStdEncoding.DecodeString(author)
-		if err != nil {
-			return result, ErrInvalidRingtoneFile
-		}
+		return result, err
 	}
 
 	reader, err := zlib.NewReader(bytes.NewReader(decoded))
@@ -112,6 +110,20 @@ func CheckFile(file *os.File, phones []PhoneSpec) (FileCheckResult, error) {
 	}
 
 	return result, nil
+}
+
+func decodeAuthorTag(author string) ([]byte, error) {
+	// strip ffmetadata-escaped line continuations and padding
+	cleaned := strings.NewReplacer("\\\r\n", "", "\\\n", "", "\\=", "=").Replace(author)
+
+	decoded, err := base64.StdEncoding.DecodeString(cleaned)
+	if err != nil {
+		decoded, err = base64.RawStdEncoding.DecodeString(cleaned)
+		if err != nil {
+			return nil, ErrInvalidRingtoneFile
+		}
+	}
+	return decoded, nil
 }
 
 func CreateRingtoneFile(src *os.File, dstDir string, name string) error {
